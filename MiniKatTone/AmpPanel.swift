@@ -28,11 +28,16 @@ struct KnobView: View {
                 }
                 Circle().fill(.black).frame(width: 48, height: 48)
                     .overlay(Circle().stroke(Color.edge, lineWidth: 2))
-                Circle().fill(Color.cap).frame(width: 36, height: 36)
-                Capsule().fill(.black)
-                    .frame(width: 4, height: 18)
-                    .offset(y: -9)
-                    .rotationEffect(angle(value))
+                // The Katana Mini's knobs have a hexagonal top; it turns with the pointer.
+                ZStack {
+                    Hexagon().fill(Color.cap)
+                    Hexagon().stroke(.black.opacity(0.5), lineWidth: 1)
+                    Capsule().fill(.black)
+                        .frame(width: 4, height: 16)
+                        .offset(y: -8)
+                }
+                .frame(width: 40, height: 40)
+                .rotationEffect(angle(value))
             }
             .frame(width: 68, height: 68)
             Text(label)
@@ -49,6 +54,22 @@ struct KnobView: View {
     }
 
     private func angle(_ value: Double) -> Angle { .degrees(-150 + value * 30) }
+}
+
+/// A regular hexagon with flat sides left and right, so a pointer drawn straight up runs to a corner.
+private struct Hexagon: Shape {
+    func path(in rect: CGRect) -> Path {
+        let r = min(rect.width, rect.height) / 2
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        var p = Path()
+        for k in 0..<6 {
+            let a = Angle.degrees(-90 + Double(k) * 60).radians
+            let point = CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a))
+            if k == 0 { p.move(to: point) } else { p.addLine(to: point) }
+        }
+        p.closeSubpath()
+        return p
+    }
 }
 
 /// The Katana Mini's controls: the three-way type switch, the gain and EQ knobs, then delay and volume.

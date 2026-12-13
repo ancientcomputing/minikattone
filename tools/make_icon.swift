@@ -1,4 +1,4 @@
-// Draws the app icon: a black knob with a silver cap and orange pointer on a charcoal panel, three mode
+// Draws the app icon: a round black knob with a hexagonal top and an orange pointer on a charcoal panel, three mode
 // lamps (the third lit), an orange stripe, and a perforated metal speaker grille.
 // Run: swift tools/make_icon.swift MiniKatTone/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 
@@ -90,50 +90,56 @@ for k in 0...10 {
   ctx.strokePath()
 }
 
-// ---- Knob: knurled black skirt, silver cap, orange pointer at 2:00 ----
-let skirtR: CGFloat = 206, capR: CGFloat = 150
+// ---- Knob: round black skirt with a faceted hexagonal top and an orange pointer at 2:00 ----
+let skirtR: CGFloat = 206, hexR: CGFloat = 172
 let pointer = rad(225 - 7 * 27)
 ctx.saveGState()
 ctx.setShadow(offset: CGSize(width: 14, height: -24), blur: 36, color: rgb(0, 0, 0, 0.8))
 ctx.setFillColor(rgb(12, 12, 13))
 ctx.fillEllipse(in: CGRect(x: c.x - skirtR, y: c.y - skirtR, width: skirtR * 2, height: skirtR * 2))
 ctx.restoreGState()
-// knurling: fine radial ridges around the skirt
 ctx.saveGState()
-let skirt = CGMutablePath()
-skirt.addEllipse(in: CGRect(x: c.x - skirtR, y: c.y - skirtR, width: skirtR * 2, height: skirtR * 2))
-skirt.addEllipse(in: CGRect(x: c.x - capR - 6, y: c.y - capR - 6, width: (capR + 6) * 2, height: (capR + 6) * 2))
-ctx.addPath(skirt); ctx.clip(using: .evenOdd)
-ctx.drawRadialGradient(gradient([rgb(52, 52, 56), rgb(14, 14, 15)], [0, 1]),
-  startCenter: CGPoint(x: c.x - 70, y: c.y + 80), startRadius: 0, endCenter: c, endRadius: skirtR, options: [])
-for k in 0..<72 {
-  let a = rad(CGFloat(k) * 5)
-  ctx.setStrokeColor(k % 2 == 0 ? rgb(70, 70, 74, 0.55) : rgb(0, 0, 0, 0.6)); ctx.setLineWidth(5)
-  ctx.move(to: CGPoint(x: c.x + (capR + 6) * cos(a), y: c.y + (capR + 6) * sin(a)))
-  ctx.addLine(to: CGPoint(x: c.x + skirtR * cos(a), y: c.y + skirtR * sin(a)))
-  ctx.strokePath()
-}
+ctx.addEllipse(in: CGRect(x: c.x - skirtR, y: c.y - skirtR, width: skirtR * 2, height: skirtR * 2)); ctx.clip()
+ctx.drawRadialGradient(gradient([rgb(58, 58, 62), rgb(10, 10, 11)], [0, 1]),
+  startCenter: CGPoint(x: c.x - 80, y: c.y + 90), startRadius: 0, endCenter: c, endRadius: skirtR, options: [])
 ctx.restoreGState()
-// silver cap with a brushed radial sheen
-let cap = CGRect(x: c.x - capR, y: c.y - capR, width: capR * 2, height: capR * 2)
+ctx.setStrokeColor(rgb(90, 90, 96, 0.6)); ctx.setLineWidth(3)
+ctx.strokeEllipse(in: CGRect(x: c.x - skirtR, y: c.y - skirtR, width: skirtR * 2, height: skirtR * 2))
+// hexagon, flat sides top and bottom, turned with the pointer; each facet shaded by the light from the top left
+let corners = (0..<6).map { k -> CGPoint in
+  let a = pointer + rad(30) + rad(CGFloat(k) * 60)
+  return CGPoint(x: c.x + hexR * cos(a), y: c.y + hexR * sin(a))
+}
+let light = CGPoint(x: -0.6, y: 0.8)
+for k in 0..<6 {
+  let p0 = corners[k], p1 = corners[(k + 1) % 6]
+  let mid = CGPoint(x: (p0.x + p1.x) / 2 - c.x, y: (p0.y + p1.y) / 2 - c.y)
+  let len = (mid.x * mid.x + mid.y * mid.y).squareRoot()
+  let facing = (mid.x * light.x + mid.y * light.y) / len   // -1...1
+  let v = 92 + 70 * facing
+  let facet = CGMutablePath()
+  facet.move(to: c); facet.addLine(to: p0); facet.addLine(to: p1); facet.closeSubpath()
+  ctx.addPath(facet); ctx.setFillColor(rgb(v, v, v + 4)); ctx.fillPath()
+}
+// flat centre face on top of the facets
+let inner = corners.map { CGPoint(x: c.x + ($0.x - c.x) * 0.62, y: c.y + ($0.y - c.y) * 0.62) }
+let face = CGMutablePath(); face.addLines(between: inner); face.closeSubpath()
 ctx.saveGState()
-ctx.addEllipse(in: cap); ctx.clip()
-ctx.drawLinearGradient(gradient([rgb(236, 236, 240), rgb(168, 168, 174), rgb(120, 120, 126)], [0, 0.55, 1]),
-  start: CGPoint(x: c.x - capR, y: c.y + capR), end: CGPoint(x: c.x + capR, y: c.y - capR), options: [])
-for k in 0..<36 {
-  ctx.setStrokeColor(rgb(255, 255, 255, k % 3 == 0 ? 0.10 : 0.04)); ctx.setLineWidth(1.5)
-  ctx.strokeEllipse(in: cap.insetBy(dx: CGFloat(k) * 4, dy: CGFloat(k) * 4))
-}
+ctx.addPath(face); ctx.clip()
+ctx.drawLinearGradient(gradient([rgb(150, 150, 156), rgb(96, 96, 102)], [0, 1]),
+  start: CGPoint(x: c.x - hexR, y: c.y + hexR), end: CGPoint(x: c.x + hexR, y: c.y - hexR), options: [])
 ctx.restoreGState()
-ctx.setStrokeColor(rgb(60, 60, 64)); ctx.setLineWidth(4); ctx.strokeEllipse(in: cap)
-// orange pointer line from near the centre to the skirt's edge
+let outline = CGMutablePath(); outline.addLines(between: corners); outline.closeSubpath()
+ctx.addPath(outline); ctx.setStrokeColor(rgb(20, 20, 22)); ctx.setLineWidth(4); ctx.strokePath()
+ctx.addPath(face); ctx.setStrokeColor(rgb(40, 40, 44, 0.7)); ctx.setLineWidth(3); ctx.strokePath()
+// orange pointer line from the centre to the hexagon's edge
 ctx.saveGState()
 ctx.translateBy(x: c.x, y: c.y); ctx.rotate(by: pointer)
 ctx.setLineCap(.round)
 ctx.setStrokeColor(rgb(0, 0, 0, 0.35)); ctx.setLineWidth(26)
-ctx.move(to: CGPoint(x: 40, y: -3)); ctx.addLine(to: CGPoint(x: skirtR - 14, y: -3)); ctx.strokePath()
+ctx.move(to: CGPoint(x: 30, y: -3)); ctx.addLine(to: CGPoint(x: hexR * 0.86 - 12, y: -3)); ctx.strokePath()
 ctx.setStrokeColor(orange); ctx.setLineWidth(20)
-ctx.move(to: CGPoint(x: 40, y: 0)); ctx.addLine(to: CGPoint(x: skirtR - 14, y: 0)); ctx.strokePath()
+ctx.move(to: CGPoint(x: 30, y: 0)); ctx.addLine(to: CGPoint(x: hexR * 0.86 - 12, y: 0)); ctx.strokePath()
 ctx.restoreGState()
 
 let url = URL(fileURLWithPath: CommandLine.arguments[1])
