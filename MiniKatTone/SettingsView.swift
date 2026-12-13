@@ -15,7 +15,8 @@ struct SettingsView: View {
                         ForEach(GuitarType.allCases, id: \.self) { Text(name($0)).tag($0) }
                     }
                 } footer: {
-                    Text("The sounds assume vintage-output humbuckers. Single-coils add half an hour of Gain. "
+                    Text("The sounds already assume humbuckers, so Humbucker and P-90 change nothing. "
+                         + "Single-coils add half an hour of Gain and take half an hour off Treble. "
                          + "High-output humbuckers take an hour off Gain and half an hour off Bass and Middle.")
                 }
                 Section {
@@ -54,8 +55,10 @@ struct SettingsView: View {
 
     private func name(_ type: GuitarType) -> String {
         switch type {
-        case .asSuggested: "Humbucker (as suggested)"
+        case .asSuggested: "No adjustment"
         case .singleCoil: "Single-coil"
+        case .humbucker: "Humbucker"
+        case .p90: "P-90"
         case .highOutput: "High-output humbucker"
         }
     }

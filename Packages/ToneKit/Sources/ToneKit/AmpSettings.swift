@@ -11,17 +11,20 @@ public enum AmpMode: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// Presets assume vintage-output humbuckers (PAF style); the other types shift them.
+/// The same choices as MiniACTone, plus high-output humbuckers for the metal sounds. Presets assume
+/// vintage-output humbuckers (PAF style), so Humbucker changes nothing; P-90 also changes nothing, since the
+/// cheat sheet's advice for it depends on whether you're playing lead or rhythm.
 public enum GuitarType: String, Codable, CaseIterable, Sendable {
-    case asSuggested, singleCoil, highOutput
+    case asSuggested, singleCoil, humbucker, p90, highOutput
 
     func apply(to s: inout AmpSettings) {
         switch self {
-        case .asSuggested:
+        case .asSuggested, .humbucker, .p90:
             break
         case .singleCoil:
-            // Lower output: a little more gain.
+            // Lower output and brighter: a little more gain, a little less treble.
             s.gain = Clock.snap(s.gain + 0.5)
+            s.treble = Clock.snap(s.treble - 0.5)
         case .highOutput:
             // Hot humbuckers already bring bass, mids and output: back off gain an hour, trim bass and mids.
             s.gain = Clock.snap(s.gain - 1)

@@ -70,7 +70,11 @@ import Testing
 @Test func guitarAdjustments() {
     let s = Vibe.all.first { $0.id == "british" }!.settings
     #expect(s.adjusted(for: .asSuggested) == s)
-    #expect(s.adjusted(for: .singleCoil).gain == s.gain + 0.5)
+    #expect(s.adjusted(for: .humbucker) == s)
+    #expect(s.adjusted(for: .p90) == s)
+    let single = s.adjusted(for: .singleCoil)
+    #expect(single.gain == s.gain + 0.5 && single.treble == s.treble - 0.5)
+    #expect(single.bass == s.bass && single.middle == s.middle)
     let hot = s.adjusted(for: .highOutput)
     #expect(hot.gain == s.gain - 1 && hot.bass == s.bass - 0.5 && hot.middle == s.middle - 0.5)
     #expect(hot.treble == s.treble)
