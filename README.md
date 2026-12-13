@@ -8,9 +8,8 @@ It started as a copy of [MiniACTone](https://github.com/ancientcomputing/miniact
 
 Working in the simulator: the Katana Mini panel (Clean / Crunch / Brown, Gain, Bass, Middle, Treble, Delay Time, Delay Level, Volume to taste), 13 starting sounds grouped by type, four nudge pairs (Cleaner/Dirtier, Darker/Brighter, Less/More mids, Drier/Wetter), saving named tones, the My tones list, pickup adjustment and CSV export. Still to do:
 
-1. Privacy and support pages for `thisbrain.ai/minikattone/` (Settings already links to them).
-2. App Store listing and screenshots.
-3. Check every sound on a real Katana Mini.
+1. App Store listing and screenshots.
+2. Check every sound on a real Katana Mini.
 
 Type, Gain, Bass, Middle and Treble come from a ChatGPT cheat sheet; each sound's delay comes from its delay table by playing style.
 
@@ -19,6 +18,7 @@ Type, Gain, Bass, Middle and Treble come from a ChatGPT cheat sheet; each sound'
 - `MiniKatTone.xcodeproj`: the app. Open in Xcode and run.
 - `Packages/ToneKit`: the Katana Mini settings model, the sounds, nudges, pickup adjustment and CSV export. Test with `swift test`.
 - `tools/make_icon.swift`: CoreGraphics app icon generator.
+- `web/`: privacy and support pages, uploaded as-is to `thisbrain.ai/minikattone/`. Settings links to both.
 
 ## Building
 
