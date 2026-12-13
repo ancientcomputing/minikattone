@@ -1,11 +1,9 @@
-import AmpMapper
 import SwiftData
 import SwiftUI
-import ToneLibrary
+import ToneKit
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
-    let library: SongLibrary
     @Query(sort: \UserResult.date) private var results: [UserResult]
     @AppStorage("guitarType") private var guitar = GuitarType.asSuggested
 
@@ -17,11 +15,12 @@ struct SettingsView: View {
                         ForEach(GuitarType.allCases, id: \.self) { Text(name($0)).tag($0) }
                     }
                 } footer: {
-                    Text("Humbuckers turn Tone up an hour. Single-coils turn it down half an hour.")
+                    Text("The sounds assume vintage-output humbuckers. Single-coils add half an hour of Gain. "
+                         + "High-output humbuckers take an hour off Gain and half an hour off Bass and Middle.")
                 }
                 Section {
                     LabeledContent("Saved tones", value: "\(results.count)")
-                    ShareLink("Export as CSV", item: ResultsFile(text: csv),
+                    ShareLink("Export as CSV", item: ResultsFile(text: ResultExport.csv(results.map(\.record))),
                               preview: SharePreview("MiniKatTone tones"))
                         .disabled(results.isEmpty)
                 } header: {
@@ -30,7 +29,7 @@ struct SettingsView: View {
                     Text("Your saved tones stay on this device unless you export them.")
                 }
                 Section {
-                    Text("Knob settings for the Boss Katana Mini. All settings are starting points; trust your ears.")
+                    Text("Knob settings for the Boss Katana Mini (7 W). All settings are starting points; trust your ears.")
                     Text("Not affiliated with or endorsed by Boss or Roland.")
                     // App Review guideline 5.1.1(i): the privacy policy must be reachable from inside the app.
                     Link("Privacy Policy", destination: URL(string: "https://thisbrain.ai/minikattone/privacy.html")!)
@@ -45,7 +44,7 @@ struct SettingsView: View {
         }
     }
 
-    /// "1.0 (6)": marketing version and build, for support emails.
+    /// "1.0 (1)": marketing version and build, for support emails.
     private var version: String {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "?"
@@ -53,17 +52,11 @@ struct SettingsView: View {
         return "\(short) (\(build))"
     }
 
-    private var csv: String {
-        let songs = Dictionary(uniqueKeysWithValues: library.songs.map { ($0.id, $0) })
-        return ResultExport.csv(results.compactMap { $0.record(songs: songs) })
-    }
-
     private func name(_ type: GuitarType) -> String {
         switch type {
-        case .asSuggested: "No adjustment"
+        case .asSuggested: "Humbucker (as suggested)"
         case .singleCoil: "Single-coil"
-        case .humbucker: "Humbucker"
-        case .p90: "P-90"
+        case .highOutput: "High-output humbucker"
         }
     }
 }

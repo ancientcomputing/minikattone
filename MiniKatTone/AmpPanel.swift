@@ -1,10 +1,12 @@
-import AmpMapper
 import SwiftUI
+import ToneKit
 
 private extension Color {
-    static let panel = Color(red: 0.13, green: 0.12, blue: 0.11)
-    static let gold = Color(red: 0.66, green: 0.59, blue: 0.44)
-    static let cream = Color(red: 0.89, green: 0.85, blue: 0.75)
+    static let panel = Color(red: 0.11, green: 0.11, blue: 0.12)
+    static let edge = Color(red: 0.42, green: 0.42, blue: 0.44)
+    static let cap = Color(red: 0.72, green: 0.72, blue: 0.74)
+    static let legend = Color(red: 0.92, green: 0.92, blue: 0.93)
+    static let lit = Color(red: 0.98, green: 0.62, blue: 0.20)
 }
 
 struct KnobView: View {
@@ -14,28 +16,29 @@ struct KnobView: View {
     let label: String
 
     var body: some View {
-        VStack(spacing: 8) {
-            Text(name).font(.footnote.bold()).foregroundStyle(Color.cream)
+        VStack(spacing: 6) {
+            Text(name).font(.caption.bold()).foregroundStyle(Color.legend)
+                .lineLimit(1).minimumScaleFactor(0.7)
             ZStack {
                 ForEach(0...10, id: \.self) { tick in
-                    Capsule().fill(Color.gold)
+                    Capsule().fill(Color.edge)
                         .frame(width: 1.5, height: 6)
-                        .offset(y: -33)
+                        .offset(y: -31)
                         .rotationEffect(angle(Double(tick)))
                 }
-                Circle().fill(.black).frame(width: 52, height: 52)
-                    .overlay(Circle().stroke(Color.gold, lineWidth: 2))
-                Circle().fill(Color.gold).frame(width: 40, height: 40)
+                Circle().fill(.black).frame(width: 48, height: 48)
+                    .overlay(Circle().stroke(Color.edge, lineWidth: 2))
+                Circle().fill(Color.cap).frame(width: 36, height: 36)
                 Capsule().fill(.black)
-                    .frame(width: 4, height: 20)
-                    .offset(y: -10)
+                    .frame(width: 4, height: 18)
+                    .offset(y: -9)
                     .rotationEffect(angle(value))
             }
-            .frame(width: 72, height: 72)
+            .frame(width: 68, height: 68)
             Text(label)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-                .foregroundStyle(Color.cream)
+                .foregroundStyle(Color.legend)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -48,6 +51,7 @@ struct KnobView: View {
     private func angle(_ value: Double) -> Angle { .degrees(-150 + value * 30) }
 }
 
+/// The Katana Mini's controls: the three-way type switch, the gain and EQ knobs, then delay and volume.
 struct AmpPanel: View {
     let settings: AmpSettings
     /// nil means "to taste".
@@ -55,38 +59,41 @@ struct AmpPanel: View {
 
     var body: some View {
         VStack(spacing: 14) {
+            HStack(spacing: 8) {
+                ForEach(AmpMode.allCases, id: \.self) { mode in
+                    let isOn = settings.mode == mode
+                    Text(mode.label.uppercased())
+                        .font(.footnote.bold())
+                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .foregroundStyle(isOn ? .black : Color.edge)
+                        .background(isOn ? Color.lit : .white.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Type")
+            .accessibilityValue(settings.mode.label)
             HStack(alignment: .top, spacing: 0) {
                 KnobView(name: "GAIN", value: settings.gain, label: Clock.label(settings.gain))
-                KnobView(name: "TONE", value: settings.tone, label: Clock.label(settings.tone))
-                KnobView(name: "REVERB", value: settings.reverb, label: Clock.label(settings.reverb))
+                KnobView(name: "BASS", value: settings.bass, label: Clock.label(settings.bass))
+                KnobView(name: "MIDDLE", value: settings.middle, label: Clock.label(settings.middle))
+                KnobView(name: "TREBLE", value: settings.treble, label: Clock.label(settings.treble))
+            }
+            HStack(alignment: .top, spacing: 0) {
+                KnobView(name: "DELAY TIME", value: settings.delayTime, label: Clock.label(settings.delayTime))
+                KnobView(name: "DELAY LEVEL", value: settings.delayLevel,
+                         label: settings.delayIsOff ? "Off" : Clock.label(settings.delayLevel))
                 KnobView(name: "VOLUME", value: volume ?? 2, label: volume.map(Clock.label) ?? "To taste")
             }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 4)
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gold.opacity(0.6)))
-            HStack {
-                lamp(settings.mode == .clean ? "MODE: CLEAN" : "MODE: DRIVE",
-                     color: settings.mode == .clean ? .green : .red)
-                Spacer()
-                lamp(settings.boost ? "BOOST ON" : "BOOST OFF", color: settings.boost ? .orange : .gray.opacity(0.5))
-            }
-            .padding(.horizontal, 24)
         }
-        .padding(12)
+        .padding(.vertical, 16)
+        .padding(.horizontal, 8)
         .background(Color.panel, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.edge.opacity(0.5)))
         .animation(.spring(duration: 0.5), value: settings)
-    }
-
-    private func lamp(_ text: String, color: Color) -> some View {
-        HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 11, height: 11)
-            Text(text).font(.footnote.weight(.semibold)).foregroundStyle(.white)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
-/// Panel plus the three nudge controls. Nudges are temporary and reset with the sound.
+/// Panel plus the four nudge rows. Nudges are temporary and reset with the sound.
 struct TunablePanel: View {
     let base: AmpSettings
     /// When set, shows "I ended up at…" and passes it the settings on screen.
@@ -103,6 +110,7 @@ struct TunablePanel: View {
             AmpPanel(settings: settings)
             row("Cleaner", .cleaner, "Dirtier", .dirtier)
             row("Darker", .darker, "Brighter", .brighter)
+            row("Less mids", .lessMids, "More mids", .moreMids)
             row("Drier", .drier, "Wetter", .wetter)
             if !nudges.isEmpty {
                 Button("Reset nudges") { nudges = [] }.font(.footnote)

@@ -6,19 +6,19 @@ It started as a copy of [MiniACTone](https://github.com/ancientcomputing/miniact
 
 ## Status
 
-The code is still MiniACTone's apart from the names: the AC Mini settings model (Gain, Tone, Reverb, Boost, Clean/Drive), its presets and its 1,000-song library. Next:
+Working in the simulator: the Katana Mini panel (Clean / Crunch / Brown, Gain, Bass, Middle, Treble, Delay Time, Delay Level, Volume to taste), 13 starting sounds grouped by type, four nudge pairs (Cleaner/Dirtier, Darker/Brighter, Less/More mids, Drier/Wetter), saving named tones, the My tones list, pickup adjustment and CSV export. Still to do:
 
-1. Katana Mini settings model in ToneKit: Clean / Crunch / Brown, Gain, Bass, Middle, Treble, Delay Time, Delay Level, with Volume to taste. No Boost, no reverb.
-2. Panel with seven knobs and a three-way mode selector.
-3. The 13 starting sounds (10 general plus classic, thrash and modern metal), with a delay setting for each.
-4. Nudges: Cleaner/Dirtier (Gain), Darker/Brighter (Treble), Drier/Wetter (Delay Level), Less/More mids (Middle).
-5. Remove the song library and Songs tab; pickup adjustment by type (single-coil, P-90, humbucker, high-output humbucker).
-6. App icon, privacy and support pages, App Store listing.
+1. App icon (still MiniACTone's).
+2. Privacy and support pages for `thisbrain.ai/minikattone/` (Settings already links to them).
+3. App Store listing, screenshots and a TestFlight build.
+4. Check every sound on a real Katana Mini.
+
+Type, Gain, Bass, Middle and Treble come from a ChatGPT cheat sheet; each sound's delay comes from its delay table by playing style.
 
 ## Layout
 
 - `MiniKatTone.xcodeproj`: the app. Open in Xcode and run.
-- `Packages/ToneKit`: `AmpMapper` (settings model, mapper) and `ToneLibrary` (song search, CSV export). Test with `swift test`.
+- `Packages/ToneKit`: the Katana Mini settings model, the sounds, nudges, pickup adjustment and CSV export. Test with `swift test`.
 - `tools/make_icon.swift`: CoreGraphics app icon generator (still draws the MiniACTone icon).
 
 ## Building

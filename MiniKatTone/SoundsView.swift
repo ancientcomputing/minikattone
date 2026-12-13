@@ -1,5 +1,5 @@
-import AmpMapper
 import SwiftUI
+import ToneKit
 
 struct SoundsView: View {
     @AppStorage("vibe") private var vibeID = Vibe.all[0].id
@@ -10,20 +10,10 @@ struct SoundsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    // A plain Grid, not LazyVGrid: the lazy grid kept stale chips after a few taps.
-                    Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                        ForEach(Array(stride(from: 0, to: Vibe.all.count, by: 2)), id: \.self) { row in
-                            GridRow {
-                                let options = Vibe.all[row..<min(row + 2, Vibe.all.count)]
-                                ForEach(options) { option in
-                                    // A lone chip in the last row spans both columns.
-                                    VibeChip(option: option, selection: $vibeID)
-                                        .gridCellColumns(options.count == 1 ? 2 : 1)
-                                }
-                            }
-                        }
+                    ForEach(AmpMode.allCases, id: \.self) { mode in
+                        group(mode, Vibe.all.filter { $0.settings.mode == mode })
                     }
-                    MySettingsPanel(subject: .vibe(vibe)).id(vibe.id)
+                    MySettingsPanel(vibe: vibe).id(vibe.id)
                     Text(vibe.summary).font(.headline)
                     Text("Try playing: \(vibe.tryPlaying.joined(separator: ", "))")
                     Text("Suggested starting settings for experimentation, not factory presets.")
@@ -33,6 +23,27 @@ struct SoundsView: View {
             }
             .navigationTitle("Select your sound")
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    /// The sounds for one amp type, two to a row.
+    private func group(_ mode: AmpMode, _ options: [Vibe]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(mode.label.uppercased())
+                .font(.caption.bold()).foregroundStyle(.secondary)
+            // A plain Grid, not LazyVGrid: the lazy grid kept stale chips after a few taps.
+            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                ForEach(Array(stride(from: 0, to: options.count, by: 2)), id: \.self) { row in
+                    GridRow {
+                        let pair = options[row..<min(row + 2, options.count)]
+                        ForEach(pair) { option in
+                            // A lone chip in the last row spans both columns.
+                            VibeChip(option: option, selection: $vibeID)
+                                .gridCellColumns(pair.count == 1 ? 2 : 1)
+                        }
+                    }
+                }
+            }
         }
     }
 }

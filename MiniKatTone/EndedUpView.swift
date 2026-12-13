@@ -1,11 +1,11 @@
-import AmpMapper
 import SwiftData
 import SwiftUI
+import ToneKit
 
-/// What the entry form starts from: a new tone for a song or sound, or a saved tone to edit.
+/// What the entry form starts from: a new tone for a preset sound, or a saved tone to edit.
 struct ResultDraft: Identifiable {
     enum Target {
-        case new(ResultSubject)
+        case new(Vibe)
         case edit(UserResult)
     }
 
@@ -15,10 +15,10 @@ struct ResultDraft: Identifiable {
     var settings: AmpSettings
     var volume: Double?
 
-    /// A new tone, named after its song or sound until the player renames it.
-    init(new subject: ResultSubject, settings: AmpSettings) {
-        target = .new(subject)
-        name = subject.title
+    /// A new tone, named after its sound until the player renames it.
+    init(new vibe: Vibe, settings: AmpSettings) {
+        target = .new(vibe)
+        name = vibe.name
         self.settings = settings
     }
 
@@ -47,23 +47,29 @@ struct EndedUpView: View {
                         TextField("Name your tone", text: $draft.name)
                             .submitLabel(.done)
                     }
+                    Section("Type") {
+                        Picker("Type", selection: $draft.settings.mode) {
+                            ForEach(AmpMode.allCases, id: \.self) { Text($0.label).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     Section("Knobs") {
                         knob("Gain", $draft.settings.gain)
-                        knob("Tone", $draft.settings.tone)
-                        knob("Reverb", $draft.settings.reverb)
+                        knob("Bass", $draft.settings.bass)
+                        knob("Middle", $draft.settings.middle)
+                        knob("Treble", $draft.settings.treble)
+                    }
+                    Section("Delay") {
+                        knob("Delay time", $draft.settings.delayTime)
+                        knob("Delay level", $draft.settings.delayLevel, offAtZero: true)
+                    }
+                    Section {
                         Toggle("Record volume", isOn: Binding(
                             get: { draft.volume != nil },
                             set: { draft.volume = $0 ? 2 : nil }))
                         if draft.volume != nil {
                             knob("Volume", Binding(get: { draft.volume ?? 2 }, set: { draft.volume = $0 }))
                         }
-                    }
-                    Section("Switches") {
-                        Picker("Mode", selection: $draft.settings.mode) {
-                            Text("Clean").tag(AmpMode.clean)
-                            Text("Drive").tag(AmpMode.drive)
-                        }
-                        Toggle("Boost", isOn: $draft.settings.boost)
                     }
                 }
             }
@@ -81,9 +87,11 @@ struct EndedUpView: View {
         }
     }
 
-    private func knob(_ name: String, _ value: Binding<Double>) -> some View {
+    private func knob(_ name: String, _ value: Binding<Double>, offAtZero: Bool = false) -> some View {
         Stepper(value: value, in: Clock.range, step: 0.5) {
-            LabeledContent(name) { Text(Clock.label(value.wrappedValue)).monospacedDigit() }
+            LabeledContent(name) {
+                Text(offAtZero && value.wrappedValue == 0 ? "Off" : Clock.label(value.wrappedValue)).monospacedDigit()
+            }
         }
     }
 
@@ -94,10 +102,9 @@ struct EndedUpView: View {
     private func save() {
         let name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
         switch draft.target {
-        case .new(let subject):
-            let tone = UserResult(name: name.isEmpty ? subject.title : name,
-                                  songID: subject.songID, vibeID: subject.vibeID, guitar: guitar,
-                                  suggested: subject.suggested.adjusted(for: guitar),
+        case .new(let vibe):
+            let tone = UserResult(name: name.isEmpty ? vibe.name : name, vibeID: vibe.id, guitar: guitar,
+                                  suggested: vibe.settings.adjusted(for: guitar),
                                   final: draft.settings, volume: draft.volume)
             context.insert(tone)
         case .edit(let tone):
