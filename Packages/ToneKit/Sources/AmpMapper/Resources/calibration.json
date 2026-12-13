@@ -1,0 +1,56 @@
+[
+  {
+    "driveClass": "clean",
+    "gainMin": "8:00",
+    "gainMax": "10:00",
+    "tone": "1:00",
+    "reverb": "11:00",
+    "boost": false,
+    "mode": "clean"
+  },
+  {
+    "driveClass": "edgeOfBreakup",
+    "gainMin": "11:00",
+    "gainMax": "1:00",
+    "tone": "12:00",
+    "reverb": "10:00",
+    "boost": false,
+    "mode": "clean"
+  },
+  {
+    "driveClass": "crunch",
+    "gainMin": "1:00",
+    "gainMax": "3:00",
+    "tone": "12:00",
+    "reverb": "9:30",
+    "boost": false,
+    "mode": "drive"
+  },
+  {
+    "driveClass": "overdrive",
+    "gainMin": "11:00",
+    "gainMax": "2:00",
+    "tone": "12:30",
+    "reverb": "9:30",
+    "boost": true,
+    "mode": "drive"
+  },
+  {
+    "driveClass": "highGain",
+    "gainMin": "2:00",
+    "gainMax": "4:30",
+    "tone": "1:00",
+    "reverb": "9:00",
+    "boost": true,
+    "mode": "drive"
+  },
+  {
+    "driveClass": "fuzz",
+    "gainMin": "4:00",
+    "gainMax": "5:00",
+    "tone": "11:00",
+    "reverb": "9:00",
+    "boost": true,
+    "mode": "drive"
+  }
+]

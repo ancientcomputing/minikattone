@@ -1,0 +1,61 @@
+import AmpMapper
+import SwiftUI
+
+struct SoundsView: View {
+    @AppStorage("vibe") private var vibeID = Vibe.all[0].id
+
+    private var vibe: Vibe { Vibe.all.first { $0.id == vibeID } ?? Vibe.all[0] }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    // A plain Grid, not LazyVGrid: the lazy grid kept stale chips after a few taps.
+                    Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                        ForEach(Array(stride(from: 0, to: Vibe.all.count, by: 2)), id: \.self) { row in
+                            GridRow {
+                                let options = Vibe.all[row..<min(row + 2, Vibe.all.count)]
+                                ForEach(options) { option in
+                                    // A lone chip in the last row spans both columns.
+                                    VibeChip(option: option, selection: $vibeID)
+                                        .gridCellColumns(options.count == 1 ? 2 : 1)
+                                }
+                            }
+                        }
+                    }
+                    MySettingsPanel(subject: .vibe(vibe)).id(vibe.id)
+                    Text(vibe.summary).font(.headline)
+                    Text("Try playing: \(vibe.tryPlaying.joined(separator: ", "))")
+                    Text("Suggested starting settings for experimentation, not factory presets.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                .padding()
+            }
+            .navigationTitle("Select your sound")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+/// One radio-style choice. Reads the selection itself, so it redraws whenever the selection changes;
+/// a plain `isSelected: Bool` input went stale after the first change on iOS 27.
+private struct VibeChip: View {
+    let option: Vibe
+    @Binding var selection: String
+
+    var body: some View {
+        let isSelected = selection == option.id
+        Button { selection = option.id } label: {
+            Label(option.name, systemImage: isSelected ? "largecircle.fill.circle" : "circle")
+                .font(.subheadline)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .frame(minHeight: 44)
+                .padding(.horizontal, 10)
+                .background(.quaternary.opacity(isSelected ? 1 : 0.4), in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
